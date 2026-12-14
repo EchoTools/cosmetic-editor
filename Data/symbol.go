@@ -136,11 +136,14 @@ func HexToSymbol(s string) int64 {
 	if s == "" {
 		return -1
 	}
-	v, err := strconv.ParseInt(s, 16, 64)
+	// Symbols are 64-bit hashes stored as int64: half of them have the top bit
+	// set, so parse unsigned and reinterpret the bits. (ParseInt rejects every
+	// hash from 0x8000000000000000 up, e.g. the PC texture GPU folder.)
+	v, err := strconv.ParseUint(s, 16, 64)
 	if err != nil {
 		return -1
 	}
-	return v
+	return int64(v) // #nosec G115 -- deliberate bit reinterpretation
 }
 
 // SymbolToHex formats a Symbol int64 as a lowercase hex string without "0x" prefix.

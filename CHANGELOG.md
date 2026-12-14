@@ -4,6 +4,28 @@ All notable changes to EchoVR Cosmetics Editor are documented here.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Added
+- **No Tints or Emissive** (chassis, boosters, bracers; PC): the item shows its own model and texture only. The player's tint and emissive colour no longer apply to it. Also available for every modded item in the category at once.
+- **Fix Model** (chassis, boosters, bracers; PC): repairs a modded item without Blender:
+  - moves a colour texture left in the emissive slot to base colour;
+  - points the lower LODs at LOD0's textures;
+  - makes white placeholder spec and height/AO textures matte, so they no longer read as full metal (glossy or black);
+  - rebuilds broken normals and tangents, which caused shadows that swim under lights and black models.
+- Files these tools replace are backed up to `Settings/mod_backups/modelfix_<time>`.
+
+### Fixed
+- Model import (.blend/.glb):
+  - normals and tangents are written in the format the game reads (snorm16) instead of a packed format it read as garbage;
+  - tangents keep their real handedness;
+  - hard edges stay hard instead of turning into dark gradients;
+  - the placeholder spec texture is matte instead of metal.
+  
+  The Fix Model pass now runs after every import.
+- The model importer add-on is reinstalled on every import, so an older copy left in Blender is no longer used.
+- Hashes from `8000000000000000` up (half of all hashes) were read as missing in several places.
+
 ## [8.1.0] - 2026-09-21
 
 ### Added

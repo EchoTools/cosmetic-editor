@@ -115,6 +115,11 @@ func LoadToEditor(state *data.AppState, realIdx int) {
 			}),
 		)
 	}
+	// Model repair and tint removal need no Blender (PC only).
+	state.CategoryEditor.Objects = append(state.CategoryEditor.Objects,
+		data.ModelFixButtons(state, "Bracers", func() []string {
+			return data.ItemModels("Bracers", state.CosmeticList.CosmeticEntries[realIdx])
+		})...)
 	state.CategoryEditor.Refresh()
 
 	state.IsLoadingEntry = false
@@ -241,6 +246,10 @@ func doImportBracer(state *data.AppState, existingBracer *data.CBracer, variant 
 				return
 			}
 
+			// Repair what the import may leave behind: colour in the emissive slot,
+			// white (metallic) stubs, broken normals, LODs on the stock textures.
+			fixMsg := data.FixAfterImport(state, []string{mf.MeshHashHex})
+
 			// Inject into CosmeticList if it's a new Bracer
 			fyne.Do(func() {
 				if existingBracer == nil {
@@ -299,7 +308,7 @@ func doImportBracer(state *data.AppState, existingBracer *data.CBracer, variant 
 				if existingBracer != nil {
 					msg = "Bracer Model replaced!\nThe new mesh and textures were copied to Settings/input-pcvr to override the existing item.\nRepack your game."
 				}
-				dialog.ShowInformation("Success", msg, state.Window)
+				dialog.ShowInformation("Success", msg+fixMsg, state.Window)
 			})
 		}()
 	})

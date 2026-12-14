@@ -118,6 +118,11 @@ func LoadToEditor(state *data.AppState, realIdx int) {
 			}),
 		)
 	}
+	// Model repair and tint removal need no Blender (PC only).
+	state.CategoryEditor.Objects = append(state.CategoryEditor.Objects,
+		data.ModelFixButtons(state, "Chassis", func() []string {
+			return data.ItemModels("Chassis", state.CosmeticList.CosmeticEntries[realIdx])
+		})...)
 	state.CategoryEditor.Refresh()
 
 	state.IsLoadingEntry = false
@@ -242,6 +247,10 @@ func doImportChassis(state *data.AppState, existingChassis *data.CChassis, varia
 				return
 			}
 
+			// Repair what the import may leave behind: colour in the emissive slot,
+			// white (metallic) stubs, broken normals, LODs on the stock textures.
+			fixMsg := data.FixAfterImport(state, []string{mf.MeshHashHex, mf.RigHashHex})
+
 			// Inject into CosmeticList if it's a new chassis
 			fyne.Do(func() {
 				if existingChassis == nil {
@@ -305,7 +314,7 @@ func doImportChassis(state *data.AppState, existingChassis *data.CChassis, varia
 				if existingChassis != nil {
 					msg = "Chassis Model replaced!\nThe new mesh and textures were copied to Settings/input-pcvr to override the existing item.\nRepack your game."
 				}
-				dialog.ShowInformation("Success", msg, state.Window)
+				dialog.ShowInformation("Success", msg+fixMsg, state.Window)
 			})
 		}()
 	})

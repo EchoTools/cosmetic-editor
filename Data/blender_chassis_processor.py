@@ -12,8 +12,10 @@ if "--addon-zip" in sys.argv:
 
 if addon_zip:
     try:
-        if "evr_mesh_importer" not in bpy.context.preferences.addons:
-            bpy.ops.preferences.addon_install(filepath=addon_zip)
+        # Always install the editor's own copy over whatever is there: an add-on
+        # left enabled by an older editor would otherwise keep running its old
+        # (buggy) encoder.
+        bpy.ops.preferences.addon_install(filepath=addon_zip, overwrite=True)
         bpy.ops.preferences.addon_enable(module="evr_mesh_importer")
         
         import evr_mesh_importer
